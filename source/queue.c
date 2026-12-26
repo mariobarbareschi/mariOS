@@ -33,15 +33,23 @@
 
 mariOS_queue* createQueue(uint8_t* buffer, unsigned int size)
 {
-	mariOS_queue* queue = (mariOS_queue*) malloc(sizeof(mariOS_queue));
-	queue->size = size;
-	queue->queueMemory = buffer;
-	//queue->queueMemory = malloc(size);
-	queue->rLock = MARIOS_QUEUE_UNLOCKED; /** we assume to create an unlocked queue */
-	queue->wLock = MARIOS_QUEUE_UNLOCKED;
-	reset_queue(queue); /** reset_queue() is used to perform remaining initializations */
-	return queue;
+    mariOS_queue* queue = (mariOS_queue*) malloc(sizeof(mariOS_queue));
+    if (queue == NULL) {
+        return NULL;   /* era: return -1;  → non valido in una funzione che ritorna un puntatore */
+    }
+    if (buffer == NULL) {   /* controllo opzionale sul parametro */
+        free(queue);
+        return NULL;
+    }
+    queue->size = size;
+    queue->queueMemory = buffer;
+    //queue->queueMemory = malloc(size);
+    queue->rLock = MARIOS_QUEUE_UNLOCKED; /** we assume to create an unlocked queue */
+    queue->wLock = MARIOS_QUEUE_UNLOCKED;
+    reset_queue(queue); /** reset_queue() is used to perform remaining initializations */
+    return queue;
 }
+
 
 mariOS_queue_op_status_t enqueue(mariOS_queue* queue, uint8_t* msg, unsigned int msg_size, mariOS_blocking_queue_op_t blocking)
 {
@@ -91,7 +99,7 @@ mariOS_queue_op_status_t enqueue(mariOS_queue* queue, uint8_t* msg, unsigned int
 					//Let's make awaken suspended tasks
 					int i;
 					for(i = 0; i < MARIOS_CONFIG_MAX_TASKS; i++)
-						if(1 == queue->tasks_waiting_to_receive[i])
+						if(1 == queue->tasks_waiting_to_send[i])
 						{
 							set_task_status(i, MARIOS_TASK_STATUS_READY);
 							queue->tasks_waiting_to_receive[i] = 0;

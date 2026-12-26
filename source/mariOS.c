@@ -103,7 +103,7 @@ static void task_completion(void)
 		i++;
 }
 
-static mariOS_stack_t* idle_stack[MARIOS_IDLE_TASK_STACK] __attribute__ ((aligned (4)));
+static mariOS_stack_t idle_stack[MARIOS_IDLE_TASK_STACK] __attribute__ ((aligned (4)));
 
 
 void mariOS_init(void)
@@ -119,18 +119,17 @@ void mariOS_init(void)
 
 mariOS_task_id_t mariOS_task_init(void (*handler)(void), mariOS_stack_t* stack_ptr, uint32_t stack_size, mariOS_priority priority, uint32_t period)
 {
-	if (mariOS_tasks_list.size >= MARIOS_CONFIG_MAX_TASKS-1)
-		return -1;
+    if (mariOS_tasks_list.size >= MARIOS_CONFIG_MAX_TASKS-1)
+        return -1;
+    if (MARIOS_MINIMUM_TASK_STACK_SIZE > stack_size)
+        return -1;
+    if (handler == NULL || stack_ptr == NULL)
+        return -1;
 
-	/* Initialize the task structure and set SP to the top of the stack
-	   minus 16 words (64 bytes) to leave space for storing 16 registers: */
-	mariOS_task_control_block_t *p_task = &mariOS_tasks_list.tasks[mariOS_tasks_list.size];
-	p_task->handler = handler;
-	if(MARIOS_MINIMUM_TASK_STACK_SIZE > stack_size)
-		return -1;
-		//stack_size = MARIOS_MINIMUM_TASK_STACK_SIZE;
-	//mariOS_stack_t *p_stack = malloc(stack_size*sizeof(mariOS_stack_t));
-	mariOS_stack_t *p_stack = stack_ptr;
+    /* Initialize the task structure and set SP to the top of the stack ... */
+    mariOS_task_control_block_t *p_task = &mariOS_tasks_list.tasks[mariOS_tasks_list.size];
+    p_task->handler = handler;
+    mariOS_stack_t *p_stack = stack_ptr;
 	p_task->status = MARIOS_TASK_STATUS_READY;
 	p_task->wait_ticks = 0;
 	p_task->priority = priority;

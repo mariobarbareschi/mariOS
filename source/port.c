@@ -206,4 +206,5 @@ int configureSystick(uint32_t systick_ticks)
 	uint32_t ret_val = SysTick_Config(systick_ticks);
 	if (ret_val != 0)
 		return -1;
+	return 0;
 }
