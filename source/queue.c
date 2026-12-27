@@ -99,7 +99,7 @@ mariOS_queue_op_status_t enqueue(mariOS_queue* queue, uint8_t* msg, unsigned int
 					//Let's make awaken suspended tasks
 					int i;
 					for(i = 0; i < MARIOS_CONFIG_MAX_TASKS; i++)
-						if(1 == queue->tasks_waiting_to_send[i])
+						if(1 == queue->tasks_waiting_to_receive[i])
 						{
 							set_task_status(i, MARIOS_TASK_STATUS_READY);
 							queue->tasks_waiting_to_receive[i] = 0;
